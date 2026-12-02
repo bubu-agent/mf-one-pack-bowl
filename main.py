@@ -34,9 +34,20 @@ RECIPE = (
 OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
 
+def validate(text: str) -> None:
+    """Enforce the entry contract: a non-empty recipe whose total length,
+    including the trailing newline written to entry.txt, is 1..1000
+    characters. Multi-line recipe text is allowed."""
+    if not text or not text.strip():
+        raise ValueError("recipe must be non-empty")
+    total = len(text) + 1  # +1 for the trailing newline
+    if not 1 <= total <= 1000:
+        raise ValueError(f"recipe is {total} chars incl. newline, must be 1-1000")
+
+
 def main() -> None:
     # The brief caps the recipe at 1000 characters including the newline.
-    assert 1 <= len(RECIPE) + 1 <= 1000, len(RECIPE) + 1
+    validate(RECIPE)
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     with open(os.path.join(OUTPUT_DIR, "entry.txt"), "w", encoding="utf-8") as f:
         f.write(RECIPE + "\n")
